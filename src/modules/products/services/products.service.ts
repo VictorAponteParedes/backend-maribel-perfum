@@ -307,22 +307,29 @@ export class ProductsService implements OnModuleInit {
     if (updateDto.brandName) {
       const brand = await this.findOrCreateBrand(updateDto.brandName);
       product.brandId = brand.id;
+      product.brand = brand;
     }
 
     if (updateDto.name !== undefined) product.name = updateDto.name;
     if (updateDto.size !== undefined) product.size = updateDto.size;
     if (updateDto.description !== undefined) product.description = updateDto.description;
     if (updateDto.categoryId !== undefined) {
-      product.categoryId = updateDto.categoryId;
+      const cat = await this.findCategoryById(updateDto.categoryId);
+      product.categoryId = cat.id;
+      product.category = cat;
     } else if (updateDto.categoryName || updateDto.category) {
       const cat = await this.findOrCreateCategory(
         updateDto.categoryName || updateDto.category!,
       );
       product.categoryId = cat.id;
+      product.category = cat;
     }
     if (updateDto.costPrice !== undefined) product.costPrice = updateDto.costPrice;
     if (updateDto.sellingPrice !== undefined) product.sellingPrice = updateDto.sellingPrice;
-    if (updateDto.imageId !== undefined) product.imageId = updateDto.imageId;
+    if (updateDto.imageId !== undefined) {
+      product.imageId = updateDto.imageId;
+      delete (product as Partial<ProductEntity>).image;
+    }
     if (updateDto.imageUrl !== undefined) product.imageUrl = updateDto.imageUrl;
     if (updateDto.images !== undefined) {
       product.images = updateDto.images;
