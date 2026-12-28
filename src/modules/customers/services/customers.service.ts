@@ -1,10 +1,10 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { CustomerEntity } from '../entities/customer.entity';
-import { CreateCustomerDto } from '../dto/create-customer.dto';
-import { UpdateCustomerDto } from '../dto/update-customer.dto';
-import { FilterCustomersDto } from '../dto/filter-customers.dto';
+import { CustomerEntity } from '@/modules/customers/entities/customer.entity';
+import { CreateCustomerDto } from '@/modules/customers/dto/create-customer.dto';
+import { UpdateCustomerDto } from '@/modules/customers/dto/update-customer.dto';
+import { FilterCustomersDto } from '@/modules/customers/dto/filter-customers.dto';
 
 function normalizeDate(str?: string): string | null {
   if (!str) return null;

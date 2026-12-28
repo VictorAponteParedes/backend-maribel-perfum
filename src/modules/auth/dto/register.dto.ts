@@ -6,7 +6,7 @@ import {
   IsString,
   MinLength,
 } from 'class-validator';
-import { UserRole } from '../../users/entities/user.entity';
+import { UserRole } from '@/modules/users/entities/user.entity';
 
 export class RegisterDto {
   @IsEmail({}, { message: 'El correo electrónico no es válido' })

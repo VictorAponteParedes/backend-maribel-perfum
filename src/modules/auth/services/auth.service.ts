@@ -6,12 +6,12 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import * as bcrypt from 'bcrypt';
-import { UsersService } from '../../users/services/users.service';
-import { LoginDto } from '../dto/login.dto';
-import { RegisterDto } from '../dto/register.dto';
-import { JwtPayload } from '../strategies/jwt.strategy';
-import { UserEntity, UserRole } from '../../users/entities/user.entity';
-import { DEFAULT_ROLE_PERMISSIONS } from '../../../common/enums/permission.enum';
+import { UsersService } from '@/modules/users/services/users.service';
+import { LoginDto } from '@/modules/auth/dto/login.dto';
+import { RegisterDto } from '@/modules/auth/dto/register.dto';
+import { JwtPayload } from '@/modules/auth/strategies/jwt.strategy';
+import { UserEntity, UserRole } from '@/modules/users/entities/user.entity';
+import { DEFAULT_ROLE_PERMISSIONS } from '@/common/enums/permission.enum';
 
 @Injectable()
 export class AuthService {

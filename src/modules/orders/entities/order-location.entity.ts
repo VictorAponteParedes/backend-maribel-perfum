@@ -5,7 +5,7 @@ import {
   OneToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { OrderEntity } from './order.entity';
+import { OrderEntity } from '@/modules/orders/entities/order.entity';
 
 @Entity('order_locations')
 export class OrderLocationEntity {

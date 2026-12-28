@@ -5,11 +5,11 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { FileEntity } from '../entities/file.entity';
-import { UpdateFileDto } from '../dto/update-file.dto';
+import { FileEntity } from '@/modules/files/entities/file.entity';
+import { UpdateFileDto } from '@/modules/files/dto/update-file.dto';
 import { existsSync, unlinkSync } from 'fs';
 import { join } from 'path';
-import { UPLOAD_DESTINATION } from '../helpers/file-upload.helper';
+import { UPLOAD_DESTINATION } from '@/modules/files/helpers/file-upload.helper';
 
 @Injectable()
 export class FilesService {

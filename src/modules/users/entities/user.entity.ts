@@ -9,7 +9,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { FileEntity } from '../../files/entities/file.entity';
+import { FileEntity } from '@/modules/files/entities/file.entity';
 
 export enum UserRole {
   ADMIN = 'ADMIN',

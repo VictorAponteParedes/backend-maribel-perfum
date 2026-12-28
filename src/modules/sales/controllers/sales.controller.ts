@@ -7,11 +7,11 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { SalesService } from '../services/sales.service';
-import { CreateSaleDto } from '../dto/create-sale.dto';
-import { FilterSalesDto } from '../dto/filter-sales.dto';
-import { RequirePermissions } from '../../../common/decorators/permissions.decorator';
-import { Permission } from '../../../common/enums/permission.enum';
+import { SalesService } from '@/modules/sales/services/sales.service';
+import { CreateSaleDto } from '@/modules/sales/dto/create-sale.dto';
+import { FilterSalesDto } from '@/modules/sales/dto/filter-sales.dto';
+import { RequirePermissions } from '@/common/decorators/permissions.decorator';
+import { Permission } from '@/common/enums/permission.enum';
 
 @Controller('sales')
 export class SalesController {

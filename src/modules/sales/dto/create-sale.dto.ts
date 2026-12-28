@@ -12,7 +12,7 @@ import {
   Min,
   ValidateNested,
 } from 'class-validator';
-import { SaleStatus } from '../entities/sale.entity';
+import { SaleStatus } from '@/modules/sales/entities/sale.entity';
 
 export class CreateSaleItemDto {
   @IsString()

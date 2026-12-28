@@ -17,7 +17,7 @@ import {
   OrderStatus,
   PaymentMethod,
   PaymentStatus,
-} from '../entities/order.entity';
+} from '@/modules/orders/entities/order.entity';
 
 export class CreateOrderItemDto {
   @IsString()

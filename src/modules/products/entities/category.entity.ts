@@ -6,7 +6,7 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { ProductEntity } from './product.entity';
+import { ProductEntity } from '@/modules/products/entities/product.entity';
 
 @Entity('categories')
 export class CategoryEntity {

@@ -5,13 +5,13 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
-import { OrderEntity, OrderStatus } from '../entities/order.entity';
-import { OrderItemEntity } from '../entities/order-item.entity';
-import { OrderLocationEntity } from '../entities/order-location.entity';
-import { ProductEntity } from '../../products/entities/product.entity';
-import { InventoryStockEntity } from '../../products/entities/inventory-stock.entity';
-import { CreateOrderDto } from '../dto/create-order.dto';
-import { FilterOrdersDto } from '../dto/filter-orders.dto';
+import { OrderEntity, OrderStatus } from '@/modules/orders/entities/order.entity';
+import { OrderItemEntity } from '@/modules/orders/entities/order-item.entity';
+import { OrderLocationEntity } from '@/modules/orders/entities/order-location.entity';
+import { ProductEntity } from '@/modules/products/entities/product.entity';
+import { InventoryStockEntity } from '@/modules/products/entities/inventory-stock.entity';
+import { CreateOrderDto } from '@/modules/orders/dto/create-order.dto';
+import { FilterOrdersDto } from '@/modules/orders/dto/filter-orders.dto';
 
 @Injectable()
 export class OrdersService {

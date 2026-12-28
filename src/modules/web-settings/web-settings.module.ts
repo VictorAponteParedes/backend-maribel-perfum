@@ -1,9 +1,9 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { WebSettingEntity } from './entities/web-setting.entity';
-import { CampaignEntity } from './entities/campaign.entity';
-import { WebSettingsService } from './services/web-settings.service';
-import { WebSettingsController } from './controllers/web-settings.controller';
+import { WebSettingEntity } from '@/modules/web-settings/entities/web-setting.entity';
+import { CampaignEntity } from '@/modules/web-settings/entities/campaign.entity';
+import { WebSettingsService } from '@/modules/web-settings/services/web-settings.service';
+import { WebSettingsController } from '@/modules/web-settings/controllers/web-settings.controller';
 
 @Module({
   imports: [

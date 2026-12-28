@@ -11,11 +11,11 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { BrandEntity } from './brand.entity';
-import { CategoryEntity } from './category.entity';
-import { InventoryStockEntity } from './inventory-stock.entity';
-import { StockEntryEntity } from './stock-entry.entity';
-import { FileEntity } from '../../files/entities/file.entity';
+import { BrandEntity } from '@/modules/products/entities/brand.entity';
+import { CategoryEntity } from '@/modules/products/entities/category.entity';
+import { InventoryStockEntity } from '@/modules/products/entities/inventory-stock.entity';
+import { StockEntryEntity } from '@/modules/products/entities/stock-entry.entity';
+import { FileEntity } from '@/modules/files/entities/file.entity';
 
 @Entity('products')
 export class ProductEntity {

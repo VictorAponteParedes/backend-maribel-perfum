@@ -1,11 +1,11 @@
 import { Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { WebSettingEntity } from '../entities/web-setting.entity';
-import { CampaignEntity } from '../entities/campaign.entity';
-import { UpdateWebSettingsDto } from '../dto/update-web-settings.dto';
-import { CreateCampaignDto } from '../dto/create-campaign.dto';
-import { UpdateCampaignDto } from '../dto/update-campaign.dto';
+import { WebSettingEntity } from '@/modules/web-settings/entities/web-setting.entity';
+import { CampaignEntity } from '@/modules/web-settings/entities/campaign.entity';
+import { UpdateWebSettingsDto } from '@/modules/web-settings/dto/update-web-settings.dto';
+import { CreateCampaignDto } from '@/modules/web-settings/dto/create-campaign.dto';
+import { UpdateCampaignDto } from '@/modules/web-settings/dto/update-campaign.dto';
 
 @Injectable()
 export class WebSettingsService implements OnModuleInit {

@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { FileEntity } from './entities/file.entity';
-import { FilesService } from './services/files.service';
-import { FilesController } from './controllers/files.controller';
+import { FileEntity } from '@/modules/files/entities/file.entity';
+import { FilesService } from '@/modules/files/services/files.service';
+import { FilesController } from '@/modules/files/controllers/files.controller';
 
 @Module({
   imports: [TypeOrmModule.forFeature([FileEntity])],

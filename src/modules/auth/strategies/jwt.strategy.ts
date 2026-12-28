@@ -2,9 +2,9 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
-import { UsersService } from '../../users/services/users.service';
-import { UserRole } from '../../users/entities/user.entity';
-import { DEFAULT_ROLE_PERMISSIONS } from '../../../common/enums/permission.enum';
+import { UsersService } from '@/modules/users/services/users.service';
+import { UserRole } from '@/modules/users/entities/user.entity';
+import { DEFAULT_ROLE_PERMISSIONS } from '@/common/enums/permission.enum';
 
 export interface JwtPayload {
   sub: string;

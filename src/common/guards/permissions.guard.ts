@@ -5,10 +5,10 @@ import {
   Injectable,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
-import { PERMISSIONS_KEY } from '../decorators/permissions.decorator';
-import { IS_PUBLIC_KEY } from '../decorators/public.decorator';
-import { Permission } from '../enums/permission.enum';
-import { UserRole } from '../../modules/users/entities/user.entity';
+import { PERMISSIONS_KEY } from '@/common/decorators/permissions.decorator';
+import { IS_PUBLIC_KEY } from '@/common/decorators/public.decorator';
+import { Permission } from '@/common/enums/permission.enum';
+import { UserRole } from '@/modules/users/entities/user.entity';
 
 @Injectable()
 export class PermissionsGuard implements CanActivate {

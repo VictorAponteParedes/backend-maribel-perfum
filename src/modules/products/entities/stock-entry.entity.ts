@@ -6,7 +6,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { ProductEntity } from './product.entity';
+import { ProductEntity } from '@/modules/products/entities/product.entity';
 
 @Entity('stock_entries')
 export class StockEntryEntity {

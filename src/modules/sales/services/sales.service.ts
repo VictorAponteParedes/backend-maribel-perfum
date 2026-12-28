@@ -5,18 +5,18 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
-import { SaleEntity, SaleStatus } from '../entities/sale.entity';
-import { SaleItemEntity } from '../entities/sale-item.entity';
-import { CreateSaleDto } from '../dto/create-sale.dto';
-import { FilterSalesDto } from '../dto/filter-sales.dto';
-import { ProductEntity } from '../../products/entities/product.entity';
-import { InventoryStockEntity } from '../../products/entities/inventory-stock.entity';
+import { SaleEntity, SaleStatus } from '@/modules/sales/entities/sale.entity';
+import { SaleItemEntity } from '@/modules/sales/entities/sale-item.entity';
+import { CreateSaleDto } from '@/modules/sales/dto/create-sale.dto';
+import { FilterSalesDto } from '@/modules/sales/dto/filter-sales.dto';
+import { ProductEntity } from '@/modules/products/entities/product.entity';
+import { InventoryStockEntity } from '@/modules/products/entities/inventory-stock.entity';
 import {
   OrderEntity,
   OrderStatus,
   PaymentStatus,
-} from '../../orders/entities/order.entity';
-import { ComboEntity } from '../../combos/entities/combo.entity';
+} from '@/modules/orders/entities/order.entity';
+import { ComboEntity } from '@/modules/combos/entities/combo.entity';
 
 function normalizeDate(str?: string): string | null {
   if (!str) return null;

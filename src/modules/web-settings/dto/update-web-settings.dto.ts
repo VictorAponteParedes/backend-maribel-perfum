@@ -6,7 +6,7 @@ import {
   IsString,
   Min,
 } from 'class-validator';
-import { BankDetail, DeliveryRate } from '../entities/web-setting.entity';
+import { BankDetail, DeliveryRate } from '@/modules/web-settings/entities/web-setting.entity';
 
 export class UpdateWebSettingsDto {
   @IsOptional()

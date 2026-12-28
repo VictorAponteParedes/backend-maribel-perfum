@@ -8,12 +8,12 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { CombosService } from '../services/combos.service';
-import { CreateComboDto } from '../dto/create-combo.dto';
-import { UpdateComboDto } from '../dto/update-combo.dto';
-import { Public } from '../../../common/decorators/public.decorator';
-import { RequirePermissions } from '../../../common/decorators/permissions.decorator';
-import { Permission } from '../../../common/enums/permission.enum';
+import { CombosService } from '@/modules/combos/services/combos.service';
+import { CreateComboDto } from '@/modules/combos/dto/create-combo.dto';
+import { UpdateComboDto } from '@/modules/combos/dto/update-combo.dto';
+import { Public } from '@/common/decorators/public.decorator';
+import { RequirePermissions } from '@/common/decorators/permissions.decorator';
+import { Permission } from '@/common/enums/permission.enum';
 
 @Controller('combos')
 export class CombosController {

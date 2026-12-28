@@ -8,14 +8,14 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { UsersService } from '../services/users.service';
-import { CreateUserDto } from '../dto/create-user.dto';
-import { UpdateUserDto } from '../dto/update-user.dto';
-import { FilterUsersDto } from '../dto/filter-users.dto';
-import { ResetPasswordDto } from '../dto/reset-password.dto';
-import { RequirePermissions } from '../../../common/decorators/permissions.decorator';
-import { CurrentUser } from '../../../common/decorators/current-user.decorator';
-import { Permission } from '../../../common/enums/permission.enum';
+import { UsersService } from '@/modules/users/services/users.service';
+import { CreateUserDto } from '@/modules/users/dto/create-user.dto';
+import { UpdateUserDto } from '@/modules/users/dto/update-user.dto';
+import { FilterUsersDto } from '@/modules/users/dto/filter-users.dto';
+import { ResetPasswordDto } from '@/modules/users/dto/reset-password.dto';
+import { RequirePermissions } from '@/common/decorators/permissions.decorator';
+import { CurrentUser } from '@/common/decorators/current-user.decorator';
+import { Permission } from '@/common/enums/permission.enum';
 
 @Controller('users')
 export class UsersController {

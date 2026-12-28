@@ -5,8 +5,8 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
 } from 'typeorm';
-import { OrderEntity } from './order.entity';
-import { ProductEntity } from '../../products/entities/product.entity';
+import { OrderEntity } from '@/modules/orders/entities/order.entity';
+import { ProductEntity } from '@/modules/products/entities/product.entity';
 
 @Entity('order_items')
 export class OrderItemEntity {

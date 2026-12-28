@@ -8,13 +8,13 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { OrdersService } from '../services/orders.service';
-import { CreateOrderDto } from '../dto/create-order.dto';
-import { UpdateOrderStatusDto } from '../dto/update-order-status.dto';
-import { FilterOrdersDto } from '../dto/filter-orders.dto';
-import { Public } from '../../../common/decorators/public.decorator';
-import { RequirePermissions } from '../../../common/decorators/permissions.decorator';
-import { Permission } from '../../../common/enums/permission.enum';
+import { OrdersService } from '@/modules/orders/services/orders.service';
+import { CreateOrderDto } from '@/modules/orders/dto/create-order.dto';
+import { UpdateOrderStatusDto } from '@/modules/orders/dto/update-order-status.dto';
+import { FilterOrdersDto } from '@/modules/orders/dto/filter-orders.dto';
+import { Public } from '@/common/decorators/public.decorator';
+import { RequirePermissions } from '@/common/decorators/permissions.decorator';
+import { Permission } from '@/common/enums/permission.enum';
 
 @Controller('orders')
 export class OrdersController {

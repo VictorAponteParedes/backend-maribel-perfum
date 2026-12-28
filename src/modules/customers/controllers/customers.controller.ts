@@ -9,12 +9,12 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { CustomersService } from '../services/customers.service';
-import { CreateCustomerDto } from '../dto/create-customer.dto';
-import { UpdateCustomerDto } from '../dto/update-customer.dto';
-import { FilterCustomersDto } from '../dto/filter-customers.dto';
-import { RequirePermissions } from '../../../common/decorators/permissions.decorator';
-import { Permission } from '../../../common/enums/permission.enum';
+import { CustomersService } from '@/modules/customers/services/customers.service';
+import { CreateCustomerDto } from '@/modules/customers/dto/create-customer.dto';
+import { UpdateCustomerDto } from '@/modules/customers/dto/update-customer.dto';
+import { FilterCustomersDto } from '@/modules/customers/dto/filter-customers.dto';
+import { RequirePermissions } from '@/common/decorators/permissions.decorator';
+import { Permission } from '@/common/enums/permission.enum';
 
 @Controller('customers')
 export class CustomersController {

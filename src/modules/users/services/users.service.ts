@@ -8,11 +8,11 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import * as bcrypt from 'bcrypt';
-import { UserEntity, UserRole } from '../entities/user.entity';
-import { CreateUserDto } from '../dto/create-user.dto';
-import { UpdateUserDto } from '../dto/update-user.dto';
-import { FilterUsersDto } from '../dto/filter-users.dto';
-import { DEFAULT_ROLE_PERMISSIONS } from '../../../common/enums/permission.enum';
+import { UserEntity, UserRole } from '@/modules/users/entities/user.entity';
+import { CreateUserDto } from '@/modules/users/dto/create-user.dto';
+import { UpdateUserDto } from '@/modules/users/dto/update-user.dto';
+import { FilterUsersDto } from '@/modules/users/dto/filter-users.dto';
+import { DEFAULT_ROLE_PERMISSIONS } from '@/common/enums/permission.enum';
 
 @Injectable()
 export class UsersService implements OnModuleInit {

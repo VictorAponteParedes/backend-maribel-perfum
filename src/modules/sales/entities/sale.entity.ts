@@ -10,9 +10,9 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { SaleItemEntity } from './sale-item.entity';
-import { CustomerEntity } from '../../customers/entities/customer.entity';
-import { OrderEntity } from '../../orders/entities/order.entity';
+import { SaleItemEntity } from '@/modules/sales/entities/sale-item.entity';
+import { CustomerEntity } from '@/modules/customers/entities/customer.entity';
+import { OrderEntity } from '@/modules/orders/entities/order.entity';
 
 export enum SaleStatus {
   CONFIRMED = 'CONFIRMED',

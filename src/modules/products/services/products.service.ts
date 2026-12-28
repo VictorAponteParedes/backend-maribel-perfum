@@ -7,19 +7,19 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
-import { ProductEntity } from '../entities/product.entity';
-import { BrandEntity } from '../entities/brand.entity';
-import { CategoryEntity } from '../entities/category.entity';
-import { InventoryStockEntity } from '../entities/inventory-stock.entity';
-import { StockEntryEntity } from '../entities/stock-entry.entity';
-import { CreateProductDto } from '../dto/create-product.dto';
-import { UpdateProductDto } from '../dto/update-product.dto';
-import { FilterProductsDto } from '../dto/filter-products.dto';
-import { CreateStockEntryDto } from '../dto/create-stock-entry.dto';
-import { BulkImportProductsDto } from '../dto/bulk-import-products.dto';
-import { CreateBrandDto } from '../dto/create-brand.dto';
-import { CreateCategoryDto } from '../dto/create-category.dto';
-import { UpdateCategoryDto } from '../dto/update-category.dto';
+import { ProductEntity } from '@/modules/products/entities/product.entity';
+import { BrandEntity } from '@/modules/products/entities/brand.entity';
+import { CategoryEntity } from '@/modules/products/entities/category.entity';
+import { InventoryStockEntity } from '@/modules/products/entities/inventory-stock.entity';
+import { StockEntryEntity } from '@/modules/products/entities/stock-entry.entity';
+import { CreateProductDto } from '@/modules/products/dto/create-product.dto';
+import { UpdateProductDto } from '@/modules/products/dto/update-product.dto';
+import { FilterProductsDto } from '@/modules/products/dto/filter-products.dto';
+import { CreateStockEntryDto } from '@/modules/products/dto/create-stock-entry.dto';
+import { BulkImportProductsDto } from '@/modules/products/dto/bulk-import-products.dto';
+import { CreateBrandDto } from '@/modules/products/dto/create-brand.dto';
+import { CreateCategoryDto } from '@/modules/products/dto/create-category.dto';
+import { UpdateCategoryDto } from '@/modules/products/dto/update-category.dto';
 
 @Injectable()
 export class ProductsService implements OnModuleInit {
@@ -494,6 +494,7 @@ export class ProductsService implements OnModuleInit {
 
               // Registrar entrada
               const safeEntryDate = item.receptionDate ? this.parseSafeDate(item.receptionDate) : new Date();
+              const batchNumber = item.batchNumber ? String(item.batchNumber).trim() : null;
               const entry = queryRunner.manager.create(StockEntryEntity, {
                 productId: existing.id,
                 quantity,
@@ -502,7 +503,7 @@ export class ProductsService implements OnModuleInit {
                 previousAverageCost: existing.costPrice ? Number(existing.costPrice) : null,
                 newAverageCost: item.costPrice ? Number(item.costPrice) : null,
                 entryDate: safeEntryDate,
-                batchNumber: (item as { batchNumber?: string }).batchNumber ?? null,
+                batchNumber,
                 notes: 'Carga masiva - Reposición de stock',
               });
               await queryRunner.manager.save(StockEntryEntity, entry);
@@ -511,6 +512,7 @@ export class ProductsService implements OnModuleInit {
           } else {
             // Producto nuevo
             const safeReceptionDate = item.receptionDate ? this.parseSafeDate(item.receptionDate) : null;
+            const batchNumber = item.batchNumber ? String(item.batchNumber).trim() : null;
             const newProduct = queryRunner.manager.create(ProductEntity, {
               barcode: item.barcode,
               name: item.name,
@@ -543,7 +545,7 @@ export class ProductsService implements OnModuleInit {
                 previousAverageCost: null,
                 newAverageCost: item.costPrice ? Number(item.costPrice) : null,
                 entryDate: safeReceptionDate || new Date(),
-                batchNumber: (item as { batchNumber?: string }).batchNumber ?? null,
+                batchNumber,
                 notes: 'Carga masiva - Stock inicial',
               });
               await queryRunner.manager.save(StockEntryEntity, entry);

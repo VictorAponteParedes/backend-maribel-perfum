@@ -1,6 +1,6 @@
 import { Type } from 'class-transformer';
 import { IsEnum, IsInt, IsOptional, IsString, Min } from 'class-validator';
-import { SaleStatus } from '../entities/sale.entity';
+import { SaleStatus } from '@/modules/sales/entities/sale.entity';
 
 export class FilterSalesDto {
   @IsOptional()

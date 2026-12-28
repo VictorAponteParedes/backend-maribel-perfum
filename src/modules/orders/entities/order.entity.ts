@@ -11,9 +11,9 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { OrderItemEntity } from './order-item.entity';
-import { OrderLocationEntity } from './order-location.entity';
-import { CustomerEntity } from '../../customers/entities/customer.entity';
+import { OrderItemEntity } from '@/modules/orders/entities/order-item.entity';
+import { OrderLocationEntity } from '@/modules/orders/entities/order-location.entity';
+import { CustomerEntity } from '@/modules/customers/entities/customer.entity';
 
 export enum OrderStatus {
   PENDING = 'PENDING',

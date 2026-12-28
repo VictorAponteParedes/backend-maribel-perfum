@@ -49,6 +49,10 @@ export class BulkImportProductItemDto {
   @IsOptional()
   @IsDateString()
   receptionDate?: string;
+
+  @IsOptional()
+  @IsString()
+  batchNumber?: string;
 }
 
 export class BulkImportProductsDto {

@@ -10,7 +10,7 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { ComboItemDto } from './combo-item.dto';
+import { ComboItemDto } from '@/modules/combos/dto/combo-item.dto';
 
 export class CreateComboDto {
   @IsString()

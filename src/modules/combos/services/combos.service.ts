@@ -5,11 +5,11 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, In, Repository } from 'typeorm';
-import { ComboEntity } from '../entities/combo.entity';
-import { ComboItemEntity } from '../entities/combo-item.entity';
-import { ProductEntity } from '../../products/entities/product.entity';
-import { CreateComboDto } from '../dto/create-combo.dto';
-import { UpdateComboDto } from '../dto/update-combo.dto';
+import { ComboEntity } from '@/modules/combos/entities/combo.entity';
+import { ComboItemEntity } from '@/modules/combos/entities/combo-item.entity';
+import { ProductEntity } from '@/modules/products/entities/product.entity';
+import { CreateComboDto } from '@/modules/combos/dto/create-combo.dto';
+import { UpdateComboDto } from '@/modules/combos/dto/update-combo.dto';
 
 @Injectable()
 export class CombosService {

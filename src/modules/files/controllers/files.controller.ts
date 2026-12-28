@@ -13,16 +13,16 @@ import {
 } from '@nestjs/common';
 import { FileInterceptor, FilesInterceptor } from '@nestjs/platform-express';
 import type { Response } from 'express';
-import { FilesService } from '../services/files.service';
-import { UpdateFileDto } from '../dto/update-file.dto';
+import { FilesService } from '@/modules/files/services/files.service';
+import { UpdateFileDto } from '@/modules/files/dto/update-file.dto';
 import {
   MAX_FILE_SIZE,
   imageFileFilter,
   multerDiskStorage,
-} from '../helpers/file-upload.helper';
-import { Public } from '../../../common/decorators/public.decorator';
-import { RequirePermissions } from '../../../common/decorators/permissions.decorator';
-import { Permission } from '../../../common/enums/permission.enum';
+} from '@/modules/files/helpers/file-upload.helper';
+import { Public } from '@/common/decorators/public.decorator';
+import { RequirePermissions } from '@/common/decorators/permissions.decorator';
+import { Permission } from '@/common/enums/permission.enum';
 
 @Controller('files')
 export class FilesController {

@@ -6,7 +6,7 @@ import {
   IsString,
   IsUUID,
 } from 'class-validator';
-import { UserRole } from '../entities/user.entity';
+import { UserRole } from '@/modules/users/entities/user.entity';
 
 export class UpdateUserDto {
   @IsOptional()

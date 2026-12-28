@@ -7,8 +7,8 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { ComboEntity } from './combo.entity';
-import { ProductEntity } from '../../products/entities/product.entity';
+import { ComboEntity } from '@/modules/combos/entities/combo.entity';
+import { ProductEntity } from '@/modules/products/entities/product.entity';
 
 @Entity('combo_items')
 export class ComboItemEntity {

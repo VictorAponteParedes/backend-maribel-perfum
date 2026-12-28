@@ -1,14 +1,14 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
-import { ProductEntity } from './entities/product.entity';
-import { BrandEntity } from './entities/brand.entity';
-import { CategoryEntity } from './entities/category.entity';
-import { InventoryStockEntity } from './entities/inventory-stock.entity';
-import { StockEntryEntity } from './entities/stock-entry.entity';
-import { FileEntity } from '../files/entities/file.entity';
-import { ProductsService } from './services/products.service';
-import { ProductsController } from './controllers/products.controller';
-import { FilesModule } from '../files/files.module';
+import { ProductEntity } from '@/modules/products/entities/product.entity';
+import { BrandEntity } from '@/modules/products/entities/brand.entity';
+import { CategoryEntity } from '@/modules/products/entities/category.entity';
+import { InventoryStockEntity } from '@/modules/products/entities/inventory-stock.entity';
+import { StockEntryEntity } from '@/modules/products/entities/stock-entry.entity';
+import { FileEntity } from '@/modules/files/entities/file.entity';
+import { ProductsService } from '@/modules/products/services/products.service';
+import { ProductsController } from '@/modules/products/controllers/products.controller';
+import { FilesModule } from '@/modules/files/files.module';
 
 @Module({
   imports: [
