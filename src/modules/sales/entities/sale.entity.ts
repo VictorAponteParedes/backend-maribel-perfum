@@ -64,6 +64,15 @@ export class SaleEntity {
   totalQuantity: number;
 
   @Column({
+    name: 'delivery_fee',
+    type: 'numeric',
+    precision: 10,
+    scale: 2,
+    default: 0,
+  })
+  deliveryFee: number;
+
+  @Column({
     type: 'numeric',
     precision: 10,
     scale: 2,

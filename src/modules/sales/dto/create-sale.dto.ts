@@ -75,6 +75,11 @@ export class CreateSaleDto {
   items: CreateSaleItemDto[];
 
   @IsOptional()
+  @IsNumber()
+  @Min(0)
+  deliveryFee?: number;
+
+  @IsOptional()
   @IsEnum(SaleStatus)
   status?: SaleStatus = SaleStatus.CONFIRMED;
 

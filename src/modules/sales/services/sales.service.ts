@@ -54,7 +54,8 @@ export class SalesService {
 
     const query = this.saleRepository
       .createQueryBuilder('sale')
-      .leftJoinAndSelect('sale.items', 'items');
+      .leftJoinAndSelect('sale.items', 'items')
+      .leftJoinAndSelect('sale.order', 'order');
 
     if (status) {
       query.andWhere('sale.status = :status', { status });
@@ -261,7 +262,19 @@ export class SalesService {
         }
       }
 
-      // 3. Crear cabecera de venta
+      // 3. Crear cabecera de venta (total = solo productos; deliveryFee se guarda separado como respaldo del repartidor)
+      let linkedOrder: OrderEntity | null = null;
+      if (createDto.orderId) {
+        linkedOrder = await queryRunner.manager.findOne(OrderEntity, {
+          where: { id: createDto.orderId },
+        });
+      }
+
+      const dtoDeliveryFee = Number(createDto.deliveryFee ?? 0);
+      const orderDeliveryFee = Number(linkedOrder?.deliveryFee ?? 0);
+      const deliveryFee =
+        dtoDeliveryFee > 0 ? dtoDeliveryFee : orderDeliveryFee;
+
       const sale = queryRunner.manager.create(SaleEntity, {
         saleNumber,
         orderId: createDto.orderId ?? null,
@@ -271,6 +284,7 @@ export class SalesService {
         customerPhone: createDto.customerPhone ?? null,
         customerAddress: createDto.customerAddress ?? null,
         totalQuantity,
+        deliveryFee,
         total,
         status: createDto.status ?? SaleStatus.CONFIRMED,
         paymentMethod: createDto.paymentMethod ?? null,
@@ -285,16 +299,10 @@ export class SalesService {
       }
 
       // 5. Si la venta proviene de un pedido, actualizar el pedido a DELIVERED y PAID
-      if (createDto.orderId) {
-        const linkedOrder = await queryRunner.manager.findOne(OrderEntity, {
-          where: { id: createDto.orderId },
-        });
-
-        if (linkedOrder) {
-          linkedOrder.status = OrderStatus.DELIVERED;
-          linkedOrder.paymentStatus = PaymentStatus.PAID;
-          await queryRunner.manager.save(OrderEntity, linkedOrder);
-        }
+      if (linkedOrder) {
+        linkedOrder.status = OrderStatus.DELIVERED;
+        linkedOrder.paymentStatus = PaymentStatus.PAID;
+        await queryRunner.manager.save(OrderEntity, linkedOrder);
       }
 
       await queryRunner.commitTransaction();
@@ -382,6 +390,10 @@ export class SalesService {
         subtotal: Number(it.subtotal),
       })),
       totalQuantity: s.totalQuantity,
+      deliveryFee:
+        Number(s.deliveryFee || 0) > 0
+          ? Number(s.deliveryFee)
+          : Number(s.order?.deliveryFee || 0),
       total: Number(s.total),
       status: s.status,
     };
