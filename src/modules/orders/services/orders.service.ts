@@ -10,6 +10,7 @@ import { OrderItemEntity } from '@/modules/orders/entities/order-item.entity';
 import { OrderLocationEntity } from '@/modules/orders/entities/order-location.entity';
 import { ProductEntity } from '@/modules/products/entities/product.entity';
 import { InventoryStockEntity } from '@/modules/products/entities/inventory-stock.entity';
+import { CustomerEntity } from '@/modules/customers/entities/customer.entity';
 import { CreateOrderDto } from '@/modules/orders/dto/create-order.dto';
 import { FilterOrdersDto } from '@/modules/orders/dto/filter-orders.dto';
 
@@ -179,9 +180,87 @@ export class OrdersService {
       const deliveryFee = createDto.deliveryFee ?? 0;
       const total = subtotal + deliveryFee;
 
+      // Normalizar coordenadas GPS si vienen en la ubicación
+      const lat =
+        createDto.location?.latitude !== undefined &&
+        createDto.location?.latitude !== null
+          ? Number(Number(createDto.location.latitude).toFixed(7))
+          : null;
+
+      const lng =
+        createDto.location?.longitude !== undefined &&
+        createDto.location?.longitude !== null
+          ? Number(Number(createDto.location.longitude).toFixed(7))
+          : null;
+
+      const gpsUrl =
+        lat !== null && lng !== null
+          ? `https://www.google.com/maps?q=${lat},${lng}`
+          : null;
+
+      // Buscar o crear cliente automáticamente por WhatsApp normalizado (sin duplicar)
+      let resolvedCustomerId: string | null = createDto.customerId ?? null;
+      const normalizedPhone = this.normalizePhoneForMatch(createDto.customerPhone);
+
+      if (!resolvedCustomerId && normalizedPhone) {
+        const existingCustomer = await queryRunner.manager
+          .createQueryBuilder(CustomerEntity, 'customer')
+          .where('customer.deletedAt IS NULL')
+          .andWhere(
+            `RIGHT(REGEXP_REPLACE(customer.phone, '[^0-9]', '', 'g'), 9) = :normalizedPhone`,
+            { normalizedPhone },
+          )
+          .getOne();
+
+        if (existingCustomer) {
+          resolvedCustomerId = existingCustomer.id;
+
+          // Actualizar dirección/ciudad/GPS si el pedido trae datos nuevos
+          let hasUpdates = false;
+          if (createDto.location?.address?.trim()) {
+            existingCustomer.address = createDto.location.address.trim();
+            hasUpdates = true;
+          }
+          if (createDto.location?.reference?.trim()) {
+            existingCustomer.reference = createDto.location.reference.trim();
+            hasUpdates = true;
+          }
+          if (createDto.location?.city?.trim()) {
+            existingCustomer.city = createDto.location.city.trim();
+            hasUpdates = true;
+          }
+          if (lat !== null && lng !== null) {
+            existingCustomer.latitude = lat;
+            existingCustomer.longitude = lng;
+            existingCustomer.gpsUrl = gpsUrl;
+            hasUpdates = true;
+          }
+          if (hasUpdates) {
+            await queryRunner.manager.save(CustomerEntity, existingCustomer);
+          }
+        } else {
+          const newCustomer = queryRunner.manager.create(CustomerEntity, {
+            name: createDto.customerName.trim(),
+            phone: createDto.customerPhone.trim(),
+            address: createDto.location?.address?.trim() || 'Sin dirección',
+            reference: createDto.location?.reference?.trim() || null,
+            city: createDto.location?.city?.trim() || null,
+            latitude: lat,
+            longitude: lng,
+            gpsUrl,
+            isActive: true,
+          });
+          const savedCustomer = await queryRunner.manager.save(
+            CustomerEntity,
+            newCustomer,
+          );
+          resolvedCustomerId = savedCustomer.id;
+        }
+      }
+
       const order = queryRunner.manager.create(OrderEntity, {
         orderNumber,
-        customerId: createDto.customerId ?? null,
+        customerId: resolvedCustomerId,
         customerName: createDto.customerName,
         customerPhone: createDto.customerPhone,
         deliveryType: createDto.deliveryType,
@@ -206,18 +285,6 @@ export class OrdersService {
 
       // Guardar ubicación si fue provista
       if (createDto.location) {
-        const lat =
-          createDto.location.latitude !== undefined &&
-          createDto.location.latitude !== null
-            ? Number(Number(createDto.location.latitude).toFixed(7))
-            : null;
-
-        const lng =
-          createDto.location.longitude !== undefined &&
-          createDto.location.longitude !== null
-            ? Number(Number(createDto.location.longitude).toFixed(7))
-            : null;
-
         const loc = queryRunner.manager.create(OrderLocationEntity, {
           orderId: savedOrder.id,
           order: savedOrder,
@@ -347,5 +414,12 @@ export class OrdersService {
       status: o.status,
       notes: o.notes ?? undefined,
     };
+  }
+
+  private normalizePhoneForMatch(phone?: string): string {
+    if (!phone) return '';
+    const digits = phone.replace(/\D/g, '');
+    if (digits.length < 7) return '';
+    return digits.slice(-9);
   }
 }
