@@ -14,6 +14,8 @@ import { UsersModule } from '@/modules/users/users.module';
 import { AuthModule } from '@/modules/auth/auth.module';
 import { CombosModule } from '@/modules/combos/combos.module';
 import { WebSettingsModule } from '@/modules/web-settings/web-settings.module';
+import { WebSectionsModule } from '@/modules/web-sections/web-sections.module';
+import { LocationsModule } from '@/modules/locations/locations.module';
 import { JwtAuthGuard } from '@/common/guards/jwt-auth.guard';
 import { RolesGuard } from '@/common/guards/roles.guard';
 import { PermissionsGuard } from '@/common/guards/permissions.guard';
@@ -38,6 +40,8 @@ import { PermissionsGuard } from '@/common/guards/permissions.guard';
     AuthModule,
     CombosModule,
     WebSettingsModule,
+    WebSectionsModule,
+    LocationsModule,
   ],
   controllers: [AppController],
   providers: [
