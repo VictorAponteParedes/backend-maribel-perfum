@@ -118,6 +118,8 @@ export class ProductsService implements OnModuleInit {
         brand: p.brand?.name ?? '',
         name: p.name,
         size: p.size,
+        descriptionTitle: p.descriptionTitle ?? null,
+        description: p.description ?? null,
         category: p.category?.name ?? '',
         categoryId: p.categoryId ?? null,
         categorySlug: p.category?.slug ?? null,
@@ -234,6 +236,7 @@ export class ProductsService implements OnModuleInit {
         barcode: createDto.barcode,
         name: createDto.name,
         size: createDto.size ?? '100 ml',
+        descriptionTitle: createDto.descriptionTitle ?? null,
         description: createDto.description ?? null,
         categoryId,
         costPrice: createDto.costPrice ?? null,
@@ -312,6 +315,7 @@ export class ProductsService implements OnModuleInit {
 
     if (updateDto.name !== undefined) product.name = updateDto.name;
     if (updateDto.size !== undefined) product.size = updateDto.size;
+    if (updateDto.descriptionTitle !== undefined) product.descriptionTitle = updateDto.descriptionTitle;
     if (updateDto.description !== undefined) product.description = updateDto.description;
     if (updateDto.categoryId !== undefined) {
       const cat = await this.findCategoryById(updateDto.categoryId);

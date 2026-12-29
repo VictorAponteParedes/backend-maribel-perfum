@@ -28,6 +28,10 @@ export class UpdateProductDto {
 
   @IsOptional()
   @IsString()
+  descriptionTitle?: string;
+
+  @IsOptional()
+  @IsString()
   description?: string;
 
   @IsOptional()

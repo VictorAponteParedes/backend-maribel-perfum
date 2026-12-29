@@ -32,6 +32,9 @@ export class ProductEntity {
   @Column({ type: 'varchar', length: 100, default: '100 ml' })
   size: string;
 
+  @Column({ name: 'description_title', type: 'varchar', length: 150, nullable: true })
+  descriptionTitle: string | null;
+
   @Column({ type: 'text', nullable: true })
   description: string | null;
 

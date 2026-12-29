@@ -29,6 +29,10 @@ export class CreateProductDto {
 
   @IsOptional()
   @IsString()
+  descriptionTitle?: string;
+
+  @IsOptional()
+  @IsString()
   description?: string;
 
   @IsOptional()
