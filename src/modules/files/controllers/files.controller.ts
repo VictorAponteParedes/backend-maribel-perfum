@@ -18,7 +18,7 @@ import { UpdateFileDto } from '@/modules/files/dto/update-file.dto';
 import {
   MAX_FILE_SIZE,
   imageFileFilter,
-  multerDiskStorage,
+  multerMemoryStorage,
 } from '@/modules/files/helpers/file-upload.helper';
 import { Public } from '@/common/decorators/public.decorator';
 import { RequirePermissions } from '@/common/decorators/permissions.decorator';
@@ -32,7 +32,7 @@ export class FilesController {
   @Post('upload')
   @UseInterceptors(
     FileInterceptor('file', {
-      storage: multerDiskStorage,
+      storage: multerMemoryStorage,
       fileFilter: imageFileFilter,
       limits: { fileSize: MAX_FILE_SIZE },
     }),
@@ -48,7 +48,7 @@ export class FilesController {
   @Post('upload-multiple')
   @UseInterceptors(
     FilesInterceptor('files', 10, {
-      storage: multerDiskStorage,
+      storage: multerMemoryStorage,
       fileFilter: imageFileFilter,
       limits: { fileSize: MAX_FILE_SIZE },
     }),

@@ -1,27 +1,12 @@
 import { BadRequestException } from '@nestjs/common';
-import { diskStorage } from 'multer';
-import { existsSync, mkdirSync } from 'fs';
-import { extname } from 'path';
-import { randomUUID } from 'crypto';
+import { memoryStorage } from 'multer';
 
 export const UPLOAD_DESTINATION = './uploads/images';
 
-export const multerDiskStorage = diskStorage({
-  destination: (req, file, callback) => {
-    if (!existsSync(UPLOAD_DESTINATION)) {
-      mkdirSync(UPLOAD_DESTINATION, { recursive: true });
-    }
-    callback(null, UPLOAD_DESTINATION);
-  },
-  filename: (req, file, callback) => {
-    const fileExtension = extname(file.originalname).toLowerCase();
-    const uniqueFilename = `${Date.now()}-${randomUUID()}${fileExtension}`;
-    callback(null, uniqueFilename);
-  },
-});
+export const multerMemoryStorage = memoryStorage();
 
 export const imageFileFilter = (
-  req: any,
+  _req: unknown,
   file: Express.Multer.File,
   callback: (error: Error | null, acceptFile: boolean) => void,
 ) => {
