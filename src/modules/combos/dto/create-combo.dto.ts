@@ -43,6 +43,11 @@ export class CreateComboDto {
   images?: string[];
 
   @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  tags?: string[];
+
+  @IsOptional()
   @IsBoolean()
   isActive?: boolean;
 

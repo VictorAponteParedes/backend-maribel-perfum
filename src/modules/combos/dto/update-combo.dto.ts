@@ -39,6 +39,11 @@ export class UpdateComboDto {
   images?: string[];
 
   @IsOptional()
+  @IsArray()
+  @IsString({ each: true })
+  tags?: string[];
+
+  @IsOptional()
   @IsString()
   imageUrl?: string;
 

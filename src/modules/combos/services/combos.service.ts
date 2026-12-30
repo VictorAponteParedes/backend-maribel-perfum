@@ -119,6 +119,9 @@ export class CombosService {
         imageId: createDto.imageId ?? null,
         imageUrl: createDto.imageUrl?.trim() || null,
         images: createDto.images ?? [],
+        tags: createDto.tags
+          ? createDto.tags.map((t) => t.trim()).filter(Boolean)
+          : [],
         isActive: createDto.isActive ?? true,
       });
 
@@ -154,6 +157,9 @@ export class CombosService {
     if (updateDto.imageId !== undefined) combo.imageId = updateDto.imageId;
     if (updateDto.imageUrl !== undefined) combo.imageUrl = updateDto.imageUrl.trim();
     if (updateDto.images !== undefined) combo.images = updateDto.images;
+    if (updateDto.tags !== undefined) {
+      combo.tags = updateDto.tags.map((t) => t.trim()).filter(Boolean);
+    }
     if (updateDto.isActive !== undefined) combo.isActive = updateDto.isActive;
 
     if (updateDto.price !== undefined) {

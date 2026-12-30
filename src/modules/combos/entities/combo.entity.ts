@@ -65,6 +65,9 @@ export class ComboEntity {
   @Column({ type: 'jsonb', nullable: true, default: () => "'[]'" })
   images: string[];
 
+  @Column({ type: 'jsonb', nullable: true, default: () => "'[]'" })
+  tags: string[];
+
   @Column({ name: 'is_active', type: 'boolean', default: true })
   isActive: boolean;
 
