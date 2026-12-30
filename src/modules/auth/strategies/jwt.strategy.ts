@@ -21,9 +21,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey:
-        configService.get<string>('JWT_SECRET') ||
-        'super_secret_jwt_key_perfum_2026',
+      secretOrKey: configService.get<string>('JWT_SECRET') || '',
     });
   }
 
@@ -40,8 +38,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       user.role === UserRole.ADMIN
         ? ['*']
         : hasWildcard || rawPermissions.length === 0
-        ? DEFAULT_ROLE_PERMISSIONS[user.role] || []
-        : rawPermissions.filter((p) => p !== '*');
+          ? DEFAULT_ROLE_PERMISSIONS[user.role] || []
+          : rawPermissions.filter((p) => p !== '*');
 
     return {
       id: user.id,

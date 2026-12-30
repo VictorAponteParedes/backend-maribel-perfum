@@ -29,8 +29,8 @@ export class AuthService {
       user.role === UserRole.ADMIN
         ? ['*']
         : hasWildcard || rawPermissions.length === 0
-        ? DEFAULT_ROLE_PERMISSIONS[user.role] || []
-        : rawPermissions.filter((p) => p !== '*');
+          ? DEFAULT_ROLE_PERMISSIONS[user.role] || []
+          : rawPermissions.filter((p) => p !== '*');
 
     return {
       id: user.id,
@@ -87,8 +87,7 @@ export class AuthService {
   async refreshToken(token: string) {
     try {
       const refreshSecret =
-        this.configService.get<string>('JWT_REFRESH_SECRET') ||
-        'super_secret_refresh_key_perfum_2026';
+        this.configService.get<string>('JWT_REFRESH_SECRET') || '';
 
       const payload = this.jwtService.verify<JwtPayload>(token, {
         secret: refreshSecret,
@@ -117,7 +116,9 @@ export class AuthService {
         refreshToken: tokens.refreshToken,
       };
     } catch {
-      throw new UnauthorizedException('Token de actualización inválido o expirado.');
+      throw new UnauthorizedException(
+        'Token de actualización inválido o expirado.',
+      );
     }
   }
 
@@ -133,21 +134,21 @@ export class AuthService {
       role: user.role,
     };
 
-    const jwtSecret =
-      this.configService.get<string>('JWT_SECRET') ||
-      'super_secret_jwt_key_perfum_2026';
+    const jwtSecret = this.configService.get<string>('JWT_SECRET') || '';
     const refreshSecret =
-      this.configService.get<string>('JWT_REFRESH_SECRET') ||
-      'super_secret_refresh_key_perfum_2026';
+      this.configService.get<string>('JWT_REFRESH_SECRET') || '';
 
     const [accessToken, refreshToken] = await Promise.all([
       this.jwtService.signAsync(payload, {
         secret: jwtSecret,
-        expiresIn: (this.configService.get<string>('JWT_EXPIRATION') as any) || '1d',
+        expiresIn:
+          (this.configService.get<string>('JWT_EXPIRATION') as any) || '',
       }),
       this.jwtService.signAsync(payload, {
         secret: refreshSecret,
-        expiresIn: (this.configService.get<string>('JWT_REFRESH_EXPIRATION') as any) || '7d',
+        expiresIn:
+          (this.configService.get<string>('JWT_REFRESH_EXPIRATION') as any) ||
+          '',
       }),
     ]);
 
