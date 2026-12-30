@@ -82,6 +82,8 @@ export class ProductsService implements OnModuleInit {
       category,
       isActive,
       lowStockOnly,
+      receptionDateFrom,
+      receptionDateTo,
       page = 1,
       limit = 50,
     } = filterDto;
@@ -119,6 +121,32 @@ export class ProductsService implements OnModuleInit {
       query.andWhere('stock.currentStock <= stock.minStock');
     }
 
+    const fromDate = this.normalizeIsoDateString(receptionDateFrom);
+    const toDate = this.normalizeIsoDateString(receptionDateTo);
+
+    if (fromDate || toDate) {
+      const productConds: string[] = [];
+      const entryConds: string[] = ['se.product_id = product.id'];
+      const dateParams: Record<string, string> = {};
+
+      if (fromDate) {
+        productConds.push('product.receptionDate >= :receptionDateFrom');
+        entryConds.push('se.entry_date >= :receptionDateFrom');
+        dateParams.receptionDateFrom = fromDate;
+      }
+
+      if (toDate) {
+        productConds.push('product.receptionDate <= :receptionDateTo');
+        entryConds.push('se.entry_date <= :receptionDateTo');
+        dateParams.receptionDateTo = toDate;
+      }
+
+      query.andWhere(
+        `((${productConds.join(' AND ')}) OR EXISTS (SELECT 1 FROM stock_entries se WHERE ${entryConds.join(' AND ')}))`,
+        dateParams,
+      );
+    }
+
     query
       .orderBy('product.createdAt', 'DESC')
       .skip((page - 1) * limit)
@@ -154,9 +182,7 @@ export class ProductsService implements OnModuleInit {
         isWebVisible: p.isWebVisible ?? false,
         webBadge: p.webBadge ?? null,
         webPrice: p.webPrice ? Number(p.webPrice) : null,
-        receptionDate: p.receptionDate
-          ? new Date(p.receptionDate).toLocaleDateString('es-ES')
-          : '',
+        receptionDate: this.formatDateOnly(p.receptionDate),
         isActive: p.isActive,
         imageId: p.imageId ?? null,
         imageUrl: p.imageUrl ?? p.image?.url ?? (Array.isArray(p.images) && p.images.length > 0 ? p.images[0] : null),
@@ -421,6 +447,7 @@ export class ProductsService implements OnModuleInit {
         newAverageCost = previousAverageCost;
       }
 
+      const entryDate = dto.entryDate ? this.parseSafeDate(dto.entryDate) : new Date();
       const entry = queryRunner.manager.create(StockEntryEntity, {
         productId: product.id,
         quantity: dto.quantity,
@@ -429,20 +456,24 @@ export class ProductsService implements OnModuleInit {
         previousAverageCost,
         newAverageCost,
         batchNumber: dto.batchNumber ?? null,
-        entryDate: dto.entryDate ? new Date(dto.entryDate) : new Date(),
+        entryDate,
         notes: dto.notes ?? null,
       });
 
       const savedEntry = await queryRunner.manager.save(StockEntryEntity, entry);
 
-      // 2. Actualizar el costo promedio ponderado en ProductEntity
+      // 2. Actualizar el costo promedio ponderado y fecha de última recepción en ProductEntity
+      const productUpdate: Partial<ProductEntity> = {
+        receptionDate: entryDate,
+      };
       if (newAverageCost !== null) {
-        await queryRunner.manager.update(
-          ProductEntity,
-          { id: product.id },
-          { costPrice: newAverageCost },
-        );
+        productUpdate.costPrice = newAverageCost;
       }
+      await queryRunner.manager.update(
+        ProductEntity,
+        { id: product.id },
+        productUpdate,
+      );
 
       // 3. Actualizar stock
       await queryRunner.manager.increment(
@@ -500,9 +531,11 @@ export class ProductsService implements OnModuleInit {
           const quantity = item.quantity ?? 0;
 
           if (existing) {
-            // Producto ya existe: actualizar stock y precio si se provieron
+            const safeEntryDate = item.receptionDate ? this.parseSafeDate(item.receptionDate) : new Date();
+            // Producto ya existe: actualizar stock, precio y fecha de última recepción
             if (item.costPrice !== undefined) existing.costPrice = item.costPrice;
             if (item.sellingPrice !== undefined) existing.sellingPrice = item.sellingPrice;
+            if (quantity > 0) existing.receptionDate = safeEntryDate;
             await queryRunner.manager.save(ProductEntity, existing);
 
             if (quantity > 0) {
@@ -521,11 +554,10 @@ export class ProductsService implements OnModuleInit {
               await queryRunner.manager.update(
                 InventoryStockEntity,
                 { productId: existing.id },
-                { lastEntryDate: new Date() },
+                { lastEntryDate: safeEntryDate },
               );
 
               // Registrar entrada
-              const safeEntryDate = item.receptionDate ? this.parseSafeDate(item.receptionDate) : new Date();
               const batchNumber = item.batchNumber ? String(item.batchNumber).trim() : null;
               const entry = queryRunner.manager.create(StockEntryEntity, {
                 productId: existing.id,
@@ -543,7 +575,7 @@ export class ProductsService implements OnModuleInit {
             updated++;
           } else {
             // Producto nuevo
-            const safeReceptionDate = item.receptionDate ? this.parseSafeDate(item.receptionDate) : null;
+            const safeReceptionDate = item.receptionDate ? this.parseSafeDate(item.receptionDate) : new Date();
             const batchNumber = item.batchNumber ? String(item.batchNumber).trim() : null;
             const newProduct = queryRunner.manager.create(ProductEntity, {
               barcode: item.barcode,
@@ -785,9 +817,7 @@ export class ProductsService implements OnModuleInit {
         name: e.product?.name || '',
         size: e.product?.size || '',
         quantity: e.quantity,
-        date: e.entryDate
-          ? new Date(e.entryDate).toLocaleDateString('es-ES')
-          : new Date(e.createdAt).toLocaleDateString('es-ES'),
+        date: this.formatDateOnly(e.entryDate || e.createdAt),
         unitCost,
         totalCost: Number(e.totalCost || (unitCost * e.quantity)),
         sellingPrice,
@@ -821,12 +851,8 @@ export class ProductsService implements OnModuleInit {
         productId: e.productId,
         quantity: e.quantity,
         entryDate: e.entryDate,
-        date: e.entryDate
-          ? new Date(e.entryDate).toLocaleDateString('es-ES')
-          : new Date(e.createdAt).toLocaleDateString('es-ES'),
-        dateFormatted: e.entryDate
-          ? new Date(e.entryDate).toLocaleDateString('es-ES')
-          : new Date(e.createdAt).toLocaleDateString('es-ES'),
+        date: this.formatDateOnly(e.entryDate || e.createdAt),
+        dateFormatted: this.formatDateOnly(e.entryDate || e.createdAt),
         unitCost,
         totalCost: Number(e.totalCost || (unitCost * e.quantity)),
         sellingPrice,
@@ -1022,6 +1048,46 @@ export class ProductsService implements OnModuleInit {
         totalPages: Math.max(1, Math.ceil(total / limit)),
       },
     };
+  }
+
+  private formatDateOnly(dateInput?: string | Date | null): string {
+    if (!dateInput) return '';
+    if (typeof dateInput === 'string') {
+      const isoMatch = dateInput.trim().match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (isoMatch) {
+        return `${isoMatch[3]}/${isoMatch[2]}/${isoMatch[1]}`;
+      }
+    }
+    const d = dateInput instanceof Date ? dateInput : new Date(dateInput);
+    if (isNaN(d.getTime())) return '';
+    const day = String(d.getUTCDate()).padStart(2, '0');
+    const month = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const year = d.getUTCFullYear();
+    return `${day}/${month}/${year}`;
+  }
+
+  private normalizeIsoDateString(dateInput?: string): string | null {
+    if (!dateInput) return null;
+    const trimmed = dateInput.trim();
+    if (!trimmed) return null;
+
+    // Formato DD/MM/YYYY
+    if (trimmed.includes('/')) {
+      const parts = trimmed.split('/');
+      if (parts.length === 3) {
+        const day = parts[0].padStart(2, '0');
+        const month = parts[1].padStart(2, '0');
+        const year = parts[2];
+        if (/^\d{4}$/.test(year) && /^\d{2}$/.test(month) && /^\d{2}$/.test(day)) {
+          return `${year}-${month}-${day}`;
+        }
+      }
+      return null;
+    }
+
+    // Formato YYYY-MM-DD (o ISO timestamp)
+    const isoMatch = trimmed.match(/^(\d{4}-\d{2}-\d{2})/);
+    return isoMatch ? isoMatch[1] : null;
   }
 
   private parseSafeDate(dateInput?: string | Date | null): Date {

@@ -29,6 +29,14 @@ export class FilterProductsDto {
   lowStockOnly?: boolean;
 
   @IsOptional()
+  @IsString()
+  receptionDateFrom?: string;
+
+  @IsOptional()
+  @IsString()
+  receptionDateTo?: string;
+
+  @IsOptional()
   @Type(() => Number)
   @IsInt()
   @Min(1)
