@@ -10,16 +10,20 @@ import { DataSource, Repository } from 'typeorm';
 import { ProductEntity } from '@/modules/products/entities/product.entity';
 import { BrandEntity } from '@/modules/products/entities/brand.entity';
 import { CategoryEntity } from '@/modules/products/entities/category.entity';
+import { ProductBadgeEntity } from '@/modules/products/entities/product-badge.entity';
 import { InventoryStockEntity } from '@/modules/products/entities/inventory-stock.entity';
 import { StockEntryEntity } from '@/modules/products/entities/stock-entry.entity';
 import { CreateProductDto } from '@/modules/products/dto/create-product.dto';
 import { UpdateProductDto } from '@/modules/products/dto/update-product.dto';
 import { FilterProductsDto } from '@/modules/products/dto/filter-products.dto';
+import { FilterProfitabilityDto } from '@/modules/products/dto/filter-profitability.dto';
 import { CreateStockEntryDto } from '@/modules/products/dto/create-stock-entry.dto';
 import { BulkImportProductsDto } from '@/modules/products/dto/bulk-import-products.dto';
 import { CreateBrandDto } from '@/modules/products/dto/create-brand.dto';
 import { CreateCategoryDto } from '@/modules/products/dto/create-category.dto';
 import { UpdateCategoryDto } from '@/modules/products/dto/update-category.dto';
+import { CreateProductBadgeDto } from '@/modules/products/dto/create-product-badge.dto';
+import { UpdateProductBadgeDto } from '@/modules/products/dto/update-product-badge.dto';
 
 @Injectable()
 export class ProductsService implements OnModuleInit {
@@ -30,6 +34,8 @@ export class ProductsService implements OnModuleInit {
     private readonly brandRepository: Repository<BrandEntity>,
     @InjectRepository(CategoryEntity)
     private readonly categoryRepository: Repository<CategoryEntity>,
+    @InjectRepository(ProductBadgeEntity)
+    private readonly productBadgeRepository: Repository<ProductBadgeEntity>,
     @InjectRepository(InventoryStockEntity)
     private readonly stockRepository: Repository<InventoryStockEntity>,
     @InjectRepository(StockEntryEntity)
@@ -49,6 +55,21 @@ export class ProductsService implements OnModuleInit {
       for (const d of defaults) {
         await this.categoryRepository.save(
           this.categoryRepository.create({ ...d, isActive: true }),
+        );
+      }
+    }
+
+    const badgeCount = await this.productBadgeRepository.count();
+    if (badgeCount === 0) {
+      const defaultBadges = [
+        { name: 'Más Vendido', displayOrder: 1 },
+        { name: 'Tendencia', displayOrder: 2 },
+        { name: 'Exclusivo', displayOrder: 3 },
+        { name: 'Favorito', displayOrder: 4 },
+      ];
+      for (const b of defaultBadges) {
+        await this.productBadgeRepository.save(
+          this.productBadgeRepository.create({ ...b, isActive: true }),
         );
       }
     }
@@ -820,40 +841,187 @@ export class ProductsService implements OnModuleInit {
     });
   }
 
-  async getProfitabilitySummary() {
-    const products = await this.productRepository.find({
-      relations: { brand: true, category: true, stock: true },
-      order: { createdAt: 'DESC' },
-    });
+  async getProfitabilitySummary(filterDto: FilterProfitabilityDto = {}) {
+    const {
+      search,
+      brand,
+      stockStatus,
+      lowStockThreshold,
+      marginLevel,
+      minCost,
+      maxCost,
+      minPrice,
+      maxPrice,
+      minProfit,
+      maxProfit,
+      minMargin,
+      maxMargin,
+      sortBy = 'marginPercent',
+      sortOrder = 'DESC',
+      page = 1,
+      limit = 15,
+    } = filterDto;
 
-    const report = products.map((p) => {
-      const sellingPrice = p.sellingPrice ? Number(p.sellingPrice) : 0;
-      const costPrice = p.costPrice ? Number(p.costPrice) : 0;
-      const margin = sellingPrice > 0 && costPrice > 0 ? sellingPrice - costPrice : 0;
-      const marginPercent = sellingPrice > 0 ? Math.round((margin / sellingPrice) * 100) : 0;
-      const currentStock = p.stock?.currentStock ?? 0;
-      const totalInventoryCost = currentStock * costPrice;
-      const totalInventorySale = currentStock * sellingPrice;
-      const projectedProfit = currentStock * margin;
+    const costExpr = 'COALESCE(product.cost_price, 0)';
+    const priceExpr = 'COALESCE(product.selling_price, 0)';
+    const stockExpr = 'COALESCE(stock.current_stock, 0)';
+    const profitExpr = `CASE WHEN ${priceExpr} > 0 AND ${costExpr} > 0 THEN ${priceExpr} - ${costExpr} ELSE 0 END`;
+    const marginPercentExpr = `CASE WHEN ${priceExpr} > 0 AND ${costExpr} > 0 THEN ROUND(((${priceExpr} - ${costExpr}) / ${priceExpr}) * 100) ELSE 0 END`;
+
+    const baseQuery = this.productRepository
+      .createQueryBuilder('product')
+      .leftJoin('product.brand', 'brand')
+      .leftJoin('product.category', 'category')
+      .leftJoin('product.stock', 'stock');
+
+    if (search && search.trim()) {
+      baseQuery.andWhere(
+        '(LOWER(product.name) LIKE LOWER(:search) OR LOWER(brand.name) LIKE LOWER(:search) OR LOWER(product.barcode) LIKE LOWER(:search))',
+        { search: `%${search.trim()}%` },
+      );
+    }
+
+    if (brand && brand.trim()) {
+      baseQuery.andWhere('LOWER(brand.name) = LOWER(:brand)', {
+        brand: brand.trim(),
+      });
+    }
+
+    if (stockStatus === 'out_of_stock') {
+      baseQuery.andWhere(`${stockExpr} <= 0`);
+    } else if (stockStatus === 'low_stock') {
+      if (lowStockThreshold !== undefined) {
+        baseQuery.andWhere(
+          `${stockExpr} > 0 AND ${stockExpr} <= :lowStockThreshold`,
+          { lowStockThreshold },
+        );
+      } else {
+        baseQuery.andWhere(
+          `${stockExpr} > 0 AND ${stockExpr} <= COALESCE(stock.min_stock, 5)`,
+        );
+      }
+    } else if (stockStatus === 'in_stock') {
+      baseQuery.andWhere(`${stockExpr} > 0`);
+    }
+
+    if (marginLevel === 'high') {
+      baseQuery.andWhere(`(${marginPercentExpr}) >= 45`);
+    } else if (marginLevel === 'medium') {
+      baseQuery.andWhere(
+        `(${marginPercentExpr}) >= 25 AND (${marginPercentExpr}) < 45`,
+      );
+    } else if (marginLevel === 'low') {
+      baseQuery.andWhere(`(${marginPercentExpr}) < 25`);
+    }
+
+    if (minCost !== undefined) {
+      baseQuery.andWhere(`${costExpr} >= :minCost`, { minCost });
+    }
+    if (maxCost !== undefined) {
+      baseQuery.andWhere(`${costExpr} <= :maxCost`, { maxCost });
+    }
+
+    if (minPrice !== undefined) {
+      baseQuery.andWhere(`${priceExpr} >= :minPrice`, { minPrice });
+    }
+    if (maxPrice !== undefined) {
+      baseQuery.andWhere(`${priceExpr} <= :maxPrice`, { maxPrice });
+    }
+
+    if (minProfit !== undefined) {
+      baseQuery.andWhere(`(${profitExpr}) >= :minProfit`, { minProfit });
+    }
+    if (maxProfit !== undefined) {
+      baseQuery.andWhere(`(${profitExpr}) <= :maxProfit`, { maxProfit });
+    }
+
+    if (minMargin !== undefined) {
+      baseQuery.andWhere(`(${marginPercentExpr}) >= :minMargin`, { minMargin });
+    }
+    if (maxMargin !== undefined) {
+      baseQuery.andWhere(`(${marginPercentExpr}) <= :maxMargin`, { maxMargin });
+    }
+
+    const total = await baseQuery.clone().getCount();
+
+    const sortMap: Record<string, string> = {
+      marginPercent: 'margin_percent',
+      profit: 'profit_value',
+      price: 'price_value',
+      costPrice: 'cost_value',
+      stock: 'stock_value',
+      name: 'product.name',
+    };
+
+    const orderColumn = sortMap[sortBy] ?? 'margin_percent';
+    const safeOrder: 'ASC' | 'DESC' = sortOrder === 'ASC' ? 'ASC' : 'DESC';
+
+    const rawRows = await baseQuery
+      .select([
+        'product.id AS "id"',
+        'product.barcode AS "barcode"',
+        'product.name AS "name"',
+        'product.size AS "size"',
+        'brand.name AS "brandName"',
+        'category.name AS "categoryName"',
+      ])
+      .addSelect(stockExpr, 'stock_value')
+      .addSelect(costExpr, 'cost_value')
+      .addSelect(priceExpr, 'price_value')
+      .addSelect(profitExpr, 'profit_value')
+      .addSelect(marginPercentExpr, 'margin_percent')
+      .orderBy(orderColumn, safeOrder)
+      .addOrderBy('product.name', 'ASC')
+      .offset((page - 1) * limit)
+      .limit(limit)
+      .getRawMany<{
+        id: string;
+        barcode: string;
+        name: string;
+        size: string;
+        brandName: string | null;
+        categoryName: string | null;
+        stock_value: string | number;
+        cost_value: string | number;
+        price_value: string | number;
+        profit_value: string | number;
+        margin_percent: string | number;
+      }>();
+
+    const items = rawRows.map((row) => {
+      const stock = Number(row.stock_value ?? 0);
+      const costPrice = Number(row.cost_value ?? 0);
+      const price = Number(row.price_value ?? 0);
+      const profit = Number(row.profit_value ?? 0);
+      const marginPercent = Math.round(Number(row.margin_percent ?? 0));
 
       return {
-        id: p.id,
-        barcode: p.barcode,
-        name: p.name,
-        brand: p.brand?.name ?? '',
-        category: p.category?.name ?? '',
-        currentStock,
+        id: row.id,
+        barcode: row.barcode,
+        name: row.name,
+        size: row.size,
+        brand: row.brandName ?? '',
+        category: row.categoryName ?? '',
+        stock,
         costPrice,
-        sellingPrice,
-        margin,
+        price,
+        profit,
         marginPercent,
-        totalInventoryCost,
-        totalInventorySale,
-        projectedProfit,
+        totalInventoryCost: stock * costPrice,
+        totalInventorySale: stock * price,
+        projectedProfit: stock * profit,
       };
     });
 
-    return report.sort((a, b) => b.marginPercent - a.marginPercent);
+    return {
+      items,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+      },
+    };
   }
 
   private parseSafeDate(dateInput?: string | Date | null): Date {
@@ -872,5 +1040,94 @@ export class ProductsService implements OnModuleInit {
     }
     const parsed = new Date(str);
     return isNaN(parsed.getTime()) ? new Date() : parsed;
+  }
+
+  async findAllBadges(activeOnly = false): Promise<ProductBadgeEntity[]> {
+    const where: { isActive?: boolean } = {};
+    if (activeOnly) {
+      where.isActive = true;
+    }
+    return await this.productBadgeRepository.find({
+      where,
+      order: { displayOrder: 'ASC', name: 'ASC' },
+    });
+  }
+
+  async createBadge(dto: CreateProductBadgeDto): Promise<ProductBadgeEntity> {
+    const cleanName = dto.name.trim();
+    const existing = await this.productBadgeRepository
+      .createQueryBuilder('badge')
+      .where('LOWER(badge.name) = LOWER(:name)', { name: cleanName })
+      .getOne();
+
+    if (existing) {
+      throw new ConflictException(
+        `Ya existe una etiqueta con el nombre "${cleanName}".`,
+      );
+    }
+
+    const badge = this.productBadgeRepository.create({
+      name: cleanName,
+      displayOrder: dto.displayOrder ?? 0,
+      isActive: dto.isActive ?? true,
+    });
+
+    return await this.productBadgeRepository.save(badge);
+  }
+
+  async updateBadge(
+    id: string,
+    dto: UpdateProductBadgeDto,
+  ): Promise<ProductBadgeEntity> {
+    const badge = await this.productBadgeRepository.findOne({ where: { id } });
+    if (!badge) {
+      throw new NotFoundException(`Etiqueta con ID "${id}" no encontrada.`);
+    }
+
+    if (dto.name !== undefined) {
+      const cleanName = dto.name.trim();
+      const duplicate = await this.productBadgeRepository
+        .createQueryBuilder('badge')
+        .where('LOWER(badge.name) = LOWER(:name)', { name: cleanName })
+        .andWhere('badge.id != :id', { id })
+        .getOne();
+
+      if (duplicate) {
+        throw new ConflictException(
+          `Ya existe otra etiqueta con el nombre "${cleanName}".`,
+        );
+      }
+
+      const previousName = badge.name;
+      badge.name = cleanName;
+
+      // Sincronizar productos que usaban el nombre anterior
+      if (previousName !== cleanName) {
+        await this.productRepository.update(
+          { webBadge: previousName },
+          { webBadge: cleanName },
+        );
+      }
+    }
+
+    if (dto.displayOrder !== undefined) badge.displayOrder = dto.displayOrder;
+    if (dto.isActive !== undefined) badge.isActive = dto.isActive;
+
+    return await this.productBadgeRepository.save(badge);
+  }
+
+  async deleteBadge(id: string): Promise<{ id: string; deleted: boolean }> {
+    const badge = await this.productBadgeRepository.findOne({ where: { id } });
+    if (!badge) {
+      throw new NotFoundException(`Etiqueta con ID "${id}" no encontrada.`);
+    }
+
+    await this.productRepository.update(
+      { webBadge: badge.name },
+      { webBadge: null },
+    );
+    await this.productBadgeRepository.delete(id);
+
+    return { id, deleted: true };
   }
 }

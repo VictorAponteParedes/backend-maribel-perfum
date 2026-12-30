@@ -3,6 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ProductEntity } from '@/modules/products/entities/product.entity';
 import { BrandEntity } from '@/modules/products/entities/brand.entity';
 import { CategoryEntity } from '@/modules/products/entities/category.entity';
+import { ProductBadgeEntity } from '@/modules/products/entities/product-badge.entity';
 import { InventoryStockEntity } from '@/modules/products/entities/inventory-stock.entity';
 import { StockEntryEntity } from '@/modules/products/entities/stock-entry.entity';
 import { FileEntity } from '@/modules/files/entities/file.entity';
@@ -16,6 +17,7 @@ import { FilesModule } from '@/modules/files/files.module';
       ProductEntity,
       BrandEntity,
       CategoryEntity,
+      ProductBadgeEntity,
       InventoryStockEntity,
       StockEntryEntity,
       FileEntity,
