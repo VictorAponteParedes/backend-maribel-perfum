@@ -13,6 +13,13 @@ export interface DeliveryRate {
   cost: number;
 }
 
+export interface PaymentMethodConfig {
+  code: string;
+  label: string;
+  description?: string;
+  isActive: boolean;
+}
+
 @Entity('web_settings')
 export class WebSettingEntity {
   @PrimaryColumn({ type: 'int', default: 1 })
@@ -25,6 +32,13 @@ export class WebSettingEntity {
     default: 'Maribel Tienda de Regalos',
   })
   tradeName: string;
+
+  @Column({
+    type: 'varchar',
+    length: 150,
+    nullable: true,
+  })
+  tagline: string | null;
 
   @Column({
     name: 'store_bio',
@@ -54,6 +68,14 @@ export class WebSettingEntity {
   whatsappNumber: string;
 
   @Column({
+    name: 'phone_country_code',
+    type: 'varchar',
+    length: 10,
+    nullable: true,
+  })
+  phoneCountryCode: string | null;
+
+  @Column({
     name: 'business_phone',
     type: 'varchar',
     length: 50,
@@ -81,6 +103,20 @@ export class WebSettingEntity {
     default: 'https://maps.google.com/?q=Pedro+Juan+Caballero',
   })
   mapsUrl: string;
+
+  @Column({
+    name: 'store_latitude',
+    type: 'double precision',
+    nullable: true,
+  })
+  storeLatitude: number | null;
+
+  @Column({
+    name: 'store_longitude',
+    type: 'double precision',
+    nullable: true,
+  })
+  storeLongitude: number | null;
 
   @Column({
     name: 'opening_hours',
@@ -146,8 +182,19 @@ export class WebSettingEntity {
   })
   freeShippingThreshold: number;
 
+  @Column({
+    name: 'gift_wrap_text',
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+  })
+  giftWrapText: string | null;
+
   @Column({ name: 'bank_details', type: 'jsonb', nullable: true })
   bankDetails: BankDetail[] | null;
+
+  @Column({ name: 'payment_methods', type: 'jsonb', nullable: true })
+  paymentMethods: PaymentMethodConfig[] | null;
 
   @Column({ name: 'delivery_rates', type: 'jsonb', nullable: true })
   deliveryRates: DeliveryRate[] | null;

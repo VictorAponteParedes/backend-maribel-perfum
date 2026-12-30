@@ -86,11 +86,14 @@ export class WebSettingsService implements OnModuleInit {
     const setting = await this.getSettings();
 
     if (dto.tradeName !== undefined) setting.tradeName = dto.tradeName;
+    if (dto.tagline !== undefined) setting.tagline = dto.tagline;
     if (dto.storeBio !== undefined) setting.storeBio = dto.storeBio;
     if (dto.legalName !== undefined) setting.legalName = dto.legalName;
     if (dto.taxId !== undefined) setting.taxId = dto.taxId;
     if (dto.whatsappNumber !== undefined)
       setting.whatsappNumber = dto.whatsappNumber;
+    if (dto.phoneCountryCode !== undefined)
+      setting.phoneCountryCode = dto.phoneCountryCode;
     if (dto.businessPhone !== undefined)
       setting.businessPhone = dto.businessPhone;
     if (dto.storeAddress !== undefined) setting.storeAddress = dto.storeAddress;
@@ -98,6 +101,10 @@ export class WebSettingsService implements OnModuleInit {
     if (dto.city !== undefined) setting.city = dto.city;
     if (dto.country !== undefined) setting.country = dto.country;
     if (dto.mapsUrl !== undefined) setting.mapsUrl = dto.mapsUrl;
+    if (dto.storeLatitude !== undefined)
+      setting.storeLatitude = dto.storeLatitude;
+    if (dto.storeLongitude !== undefined)
+      setting.storeLongitude = dto.storeLongitude;
     if (dto.openingHours !== undefined) setting.openingHours = dto.openingHours;
     if (dto.instagramUrl !== undefined) setting.instagramUrl = dto.instagramUrl;
     if (dto.facebookUrl !== undefined) setting.facebookUrl = dto.facebookUrl;
@@ -113,7 +120,11 @@ export class WebSettingsService implements OnModuleInit {
       setting.announcementActive = dto.announcementActive;
     if (dto.freeShippingThreshold !== undefined)
       setting.freeShippingThreshold = dto.freeShippingThreshold;
+    if (dto.giftWrapText !== undefined)
+      setting.giftWrapText = dto.giftWrapText;
     if (dto.bankDetails !== undefined) setting.bankDetails = dto.bankDetails;
+    if (dto.paymentMethods !== undefined)
+      setting.paymentMethods = dto.paymentMethods;
     if (dto.deliveryRates !== undefined)
       setting.deliveryRates = dto.deliveryRates;
     if (dto.showStockInWeb !== undefined)
